@@ -1,0 +1,26 @@
+name: CI
+
+on:
+  push:
+    branches: [ CI_TEST, main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  task-01:
+    name: Task 01
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./Poland_project
+    steps:
+      - uses: actions/checkout@v3
+      - run: sudo apt-get install -y g++ make cmake clang-format
+      - run: find . -name "*.cpp" -o -name "*.h" | xargs clang-format --dry-run --Werror
+      - run: make
+      - run: make clean && CXXFLAGS="-std=c++11 -fsanitize=address" make
+      - run: |
+          if [ -f CMakeLists.txt ]; then
+            mkdir build && cd build && cmake .. && make
+            [ -f ./rpn_calculator_tests ] && ./rpn_calculator_tests
+          fi
