@@ -1,0 +1,37 @@
+name: DZ3 CI
+
+on:
+  push:
+    branches: [ dz3 ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  dz3:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: heap_project
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y g++ make cmake libgtest-dev
+
+      - name: Build GoogleTest libs
+        run: |
+          cd /usr/src/googletest
+          sudo cmake .
+          sudo make -j2
+          sudo cp lib/*.a /usr/lib/
+
+      - name: Build
+        run: make
+
+      - name: Run tests
+        run: make test
+
